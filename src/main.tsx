@@ -5,7 +5,6 @@ import './styles/App.css'
 import './styles/Sidebar.css'
 import './styles/Timeline.css'
 import './styles/Map.css'
-import './styles/Tooltip.css'
 import { App } from './components/App'
 
 // Apply saved theme before first paint to avoid flash

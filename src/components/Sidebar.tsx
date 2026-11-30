@@ -17,6 +17,7 @@ interface Props {
   loadedCount: number
   activityCount: number
   typeCounts: Record<string, number>
+  statsActivities: Activity[]
   activities: Activity[]
   cities: CityInfo[]
   animationCity: string | null
@@ -91,7 +92,7 @@ function ColorSchemePicker() {
   )
 }
 
-export function Sidebar({ filters, onFiltersChange, loading, loadedCount, activityCount, typeCounts, activities, cities, animationCity, onCityClick, onLogout, onSettings, athleteName, collapsed, onToggle, animationDate, animationCategory, borderMode, onBorderModeChange }: Props) {
+export function Sidebar({ filters, onFiltersChange, loading, loadedCount, activityCount, typeCounts, statsActivities, activities, cities, animationCity, onCityClick, onLogout, onSettings, athleteName, collapsed, onToggle, animationDate, animationCategory, borderMode, onBorderModeChange }: Props) {
   // Filter activities by date range so distance chips reflect the selected year
   const dateFilteredActivities = useMemo(() => {
     if (!filters.dateRange.start && !filters.dateRange.end) return activities
@@ -187,6 +188,7 @@ export function Sidebar({ filters, onFiltersChange, loading, loadedCount, activi
             selected={filters.activityType}
             onChange={type => onFiltersChange({ ...filters, activityType: type, excludedTypes: [], distanceFilter: null })}
             counts={typeCounts}
+            statsActivities={statsActivities}
             excludedTypes={filters.excludedTypes}
             onToggleExclude={type => {
               const excluded = filters.excludedTypes.includes(type)

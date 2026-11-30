@@ -63,6 +63,11 @@ export function App() {
 
   const sorted = useMemo(() => sortByDate(activities), [activities])
   const filtered = useMemo(() => applyFilters(sorted, filters), [sorted, filters])
+  // Every filter except the activity type applied, for per-type stats in tooltips
+  const typeStatsActivities = useMemo(
+    () => applyFilters(sorted, { ...filters, activityType: 'all' }),
+    [sorted, filters]
+  )
   const timeline = useTimeline(filtered)
   const { cache: geocodeCache, cities, boundaries: cityBoundaries } = useGeocodeCache(filtered)
   const [previewActivityIndex, setPreviewActivityIndex] = useState<number | null>(null)
@@ -228,6 +233,7 @@ export function App() {
           loadedCount={loadedCount}
           activityCount={filtered.length}
           typeCounts={typeCounts}
+          statsActivities={typeStatsActivities}
           activities={sorted}
           cities={cities}
           animationCity={animationCity}

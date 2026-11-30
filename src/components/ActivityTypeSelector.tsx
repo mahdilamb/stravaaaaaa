@@ -1,7 +1,8 @@
-import { useState } from 'react'
-import type { ActivityCategory, ActivityFilterType } from '../types'
+import { useMemo, useState } from 'react'
+import type { Activity, ActivityCategory, ActivityFilterType } from '../types'
 import { useColorScheme } from '../contexts/ColorSchemeContext'
 import { COMPOSITE_TYPES } from '../utils/constants'
+import { formatDistance } from '../utils/format'
 import { Tooltip } from './Tooltip'
 
 interface TypeDef {
@@ -33,11 +34,27 @@ interface Props {
   counts: Record<string, number>
   excludedTypes: ActivityCategory[]
   onToggleExclude: (type: ActivityCategory) => void
+  /** Activities with every filter except the type applied, for per-type stats */
+  statsActivities: Activity[]
 }
 
-export function ActivityTypeSelector({ selected, onChange, counts, excludedTypes, onToggleExclude }: Props) {
+export function ActivityTypeSelector({ selected, onChange, counts, excludedTypes, onToggleExclude, statsActivities = [] }: Props) {
   const { categoryColors } = useColorScheme()
   const [modHeld, setModHeld] = useState(false)
+
+  // Per-type totals (count + distance) for the current selection
+  const typeStats = useMemo(() => {
+    const stats: Record<string, { count: number; distance: number }> = { all: { count: 0, distance: 0 } }
+    for (const a of statsActivities) {
+      if (a.category == null) continue
+      const entry = stats[a.category] ??= { count: 0, distance: 0 }
+      entry.count++
+      entry.distance += a.distance
+      stats.all.count++
+      stats.all.distance += a.distance
+    }
+    return stats
+  }, [statsActivities])
 
   const showExclude = modHeld && selected === 'all'
 
@@ -68,13 +85,27 @@ export function ActivityTypeSelector({ selected, onChange, counts, excludedTypes
     const isActive = selected === t.value
     const isExcluded = !t.categories && t.value !== 'all' && excludedTypes.includes(t.value as ActivityCategory)
     const noun = count === 1 ? 'activity' : 'activities'
+    const stats = t.categories
+      ? t.categories.reduce(
+          (acc, c) => {
+            const s = typeStats[c]
+            if (s) {
+              acc.count += s.count
+              acc.distance += s.distance
+            }
+            return acc
+          },
+          { count: 0, distance: 0 },
+        )
+      : (typeStats[t.value] ?? { count: 0, distance: 0 })
+    const statsNoun = stats.count === 1 ? 'activity' : 'activities'
     let description: string
     if (t.value === 'all') {
-      description = `Show all ${count} ${noun}.`
+      description = `${stats.count} ${statsNoun} · ${formatDistance(stats.distance)} in the current selection.`
     } else if (t.categories) {
-      description = `${count} ${noun} across ${t.categories.length} activity types.`
+      description = `${stats.count} ${statsNoun} across ${t.categories.length} types · ${formatDistance(stats.distance)} in the current selection.`
     } else {
-      description = `${count} ${t.label.toLowerCase()} ${noun}.`
+      description = `${stats.count} ${t.label.toLowerCase()} ${statsNoun} · ${formatDistance(stats.distance)} in the current selection.`
       if (selected === 'all') {
         description += ' Hold ⌘/Ctrl and click to hide this type.'
       }

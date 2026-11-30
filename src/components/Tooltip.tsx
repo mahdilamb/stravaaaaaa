@@ -17,6 +17,7 @@ import type {
 import { createPortal } from 'react-dom'
 import { createPopper } from '@popperjs/core'
 import type { Instance, Placement } from '@popperjs/core'
+import '../styles/Tooltip.css'
 
 interface AnchorProps {
   ref?: Ref<HTMLElement>
