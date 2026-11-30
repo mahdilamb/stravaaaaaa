@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { getConfig, saveConfig } from '../lib/stravaAuth'
 import { idbClear } from '../lib/idb'
 import { getCartoKey, saveCartoKey } from '../lib/cartoKey'
+import { Tooltip } from './Tooltip'
 
 interface Props {
   onClose?: () => void
@@ -46,7 +47,9 @@ export function Settings({ onClose, onSave }: Props) {
         <div className="settings-header">
           <h2>{isSetup ? 'Setup' : 'Settings'}</h2>
           {!isSetup && onClose && (
-            <button className="settings-close" onClick={onClose} aria-label="Close">✕</button>
+            <Tooltip title="Close settings" description="Return to the map without saving changes." placement="left">
+              <button className="settings-close" onClick={onClose} aria-label="Close">✕</button>
+            </Tooltip>
           )}
         </div>
 
@@ -102,26 +105,38 @@ export function Settings({ onClose, onSave }: Props) {
         </p>
 
         <div className="settings-actions">
-          <button
-            className="settings-btn settings-btn-primary"
-            onClick={handleSave}
-            disabled={!clientId.trim() || !clientSecret.trim()}
+          <Tooltip
+            title="Save settings"
+            description="Store these credentials in this browser's local storage."
+            placement="top"
           >
-            {saved ? 'Saved!' : 'Save'}
-          </button>
+            <button
+              className="settings-btn settings-btn-primary"
+              onClick={handleSave}
+              disabled={!clientId.trim() || !clientSecret.trim()}
+            >
+              {saved ? 'Saved!' : 'Save'}
+            </button>
+          </Tooltip>
         </div>
 
         {!isSetup && (
           <div className="settings-section">
             <h3>Cache</h3>
             <p>Clear all locally cached activities, geocodes, and city boundaries.</p>
-            <button
-              className="settings-btn settings-btn-danger"
-              onClick={handleClearCache}
-              disabled={clearing}
+            <Tooltip
+              title="Clear cache"
+              description="Delete locally cached activities, streams, geocodes, and city borders. Your Strava account is unchanged."
+              placement="top"
             >
-              {clearing ? 'Clearing…' : cleared ? 'Cleared!' : 'Clear cache'}
-            </button>
+              <button
+                className="settings-btn settings-btn-danger"
+                onClick={handleClearCache}
+                disabled={clearing}
+              >
+                {clearing ? 'Clearing…' : cleared ? 'Cleared!' : 'Clear cache'}
+              </button>
+            </Tooltip>
           </div>
         )}
       </div>

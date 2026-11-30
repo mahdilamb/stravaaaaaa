@@ -17,6 +17,7 @@ import { Sidebar } from './Sidebar'
 import { ActivityMap } from './Map'
 import { TimelineSlider } from './TimelineSlider'
 import { Settings } from './Settings'
+import { Tooltip } from './Tooltip'
 
 const DEFAULT_FILTERS: FilterState = {
   activityType: 'all',
@@ -62,6 +63,11 @@ export function App() {
 
   const sorted = useMemo(() => sortByDate(activities), [activities])
   const filtered = useMemo(() => applyFilters(sorted, filters), [sorted, filters])
+  // Every filter except the activity type applied, for per-type stats in tooltips
+  const typeStatsActivities = useMemo(
+    () => applyFilters(sorted, { ...filters, activityType: 'all' }),
+    [sorted, filters]
+  )
   const timeline = useTimeline(filtered)
   const { cache: geocodeCache, cities, boundaries: cityBoundaries } = useGeocodeCache(filtered)
   const [previewActivityIndex, setPreviewActivityIndex] = useState<number | null>(null)
@@ -193,12 +199,24 @@ export function App() {
       <div className="login-screen">
         <h1>Stravaaaaaa</h1>
         <p>View your Strava activities on a map</p>
-        <button className="login-btn" onClick={login}>
-          Connect with Strava
-        </button>
-        <button className="login-settings-btn" onClick={() => setSettingsOpen(true)}>
-          Settings
-        </button>
+        <Tooltip
+          title="Connect with Strava"
+          description="Authorize this app to read your activity history. You can revoke access on Strava at any time."
+          placement="top"
+        >
+          <button className="login-btn" onClick={login}>
+            Connect with Strava
+          </button>
+        </Tooltip>
+        <Tooltip
+          title="Settings"
+          description="Enter your Strava API credentials and optional Carto map key."
+          placement="top"
+        >
+          <button className="login-settings-btn" onClick={() => setSettingsOpen(true)}>
+            Settings
+          </button>
+        </Tooltip>
         {settingsOpen && <Settings onClose={() => setSettingsOpen(false)} onSave={() => setSettingsOpen(false)} />}
       </div>
     )
@@ -215,6 +233,7 @@ export function App() {
           loadedCount={loadedCount}
           activityCount={filtered.length}
           typeCounts={typeCounts}
+          statsActivities={typeStatsActivities}
           activities={sorted}
           cities={cities}
           animationCity={animationCity}

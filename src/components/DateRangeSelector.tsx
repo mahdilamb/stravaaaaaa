@@ -1,6 +1,7 @@
 import { useState, useMemo } from 'react'
 import type { Activity, ActivityCategory } from '../types'
 import { useColorScheme } from '../contexts/ColorSchemeContext'
+import { Tooltip } from './Tooltip'
 
 interface DateRange {
   start: Date | null
@@ -19,6 +20,10 @@ const SHORT_MONTH = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Se
 
 function toISODate(date: Date): string {
   return date.toISOString().split('T')[0]
+}
+
+function formatDay(date: Date): string {
+  return date.toLocaleDateString(undefined, { month: 'short', day: 'numeric' })
 }
 
 function getWeeksInMonth(year: number, month: number): { start: Date; end: Date; label: string }[] {
@@ -194,15 +199,27 @@ export function DateRangeSelector({ activities, dateRange, onChange, animationDa
       <label className="section-label">Date</label>
       {/* Line 1: All / Custom */}
       <div className="date-level">
-        <button className={`date-chip ${isAllActive ? 'active' : ''}`} onClick={handleAll}>
-          All <span className="date-chip-count">{activities.length}</span>
-        </button>
-        <button
-          className={`date-chip date-chip-custom ${showCustom ? 'active' : ''}`}
-          onClick={handleCustomToggle}
+        <Tooltip
+          title="All dates"
+          description={`Show all ${activities.length} activities, with no date filter.`}
+          placement="top"
         >
-          Custom
-        </button>
+          <button className={`date-chip ${isAllActive ? 'active' : ''}`} onClick={handleAll}>
+            All <span className="date-chip-count">{activities.length}</span>
+          </button>
+        </Tooltip>
+        <Tooltip
+          title="Custom range"
+          description={showCustom ? 'Clear the custom range and show all dates.' : 'Pick an exact start and end date.'}
+          placement="top"
+        >
+          <button
+            className={`date-chip date-chip-custom ${showCustom ? 'active' : ''}`}
+            onClick={handleCustomToggle}
+          >
+            Custom
+          </button>
+        </Tooltip>
       </div>
 
       {/* Custom date inputs */}
@@ -241,14 +258,20 @@ export function DateRangeSelector({ activities, dateRange, onChange, animationDa
               const isAnimating = animationDate && animationDate.getFullYear() === year && !isActive
               const animColor = isAnimating && animationCategory ? categoryColors[animationCategory] : undefined
               return (
-                <button
+                <Tooltip
                   key={year}
-                  className={`date-chip ${isActive ? 'active' : ''}`}
-                  onClick={() => handleYear(year)}
-                  style={animColor ? { borderColor: animColor } : undefined}
+                  title={String(year)}
+                  description={`${count} ${count === 1 ? 'activity' : 'activities'} in ${year}. Click ${isActive ? 'again to clear the year filter' : 'to show only this year'}.`}
+                  placement="top"
                 >
-                  {year} <span className="date-chip-count">{count}</span>
-                </button>
+                  <button
+                    className={`date-chip ${isActive ? 'active' : ''}`}
+                    onClick={() => handleYear(year)}
+                    style={animColor ? { borderColor: animColor } : undefined}
+                  >
+                    {year} <span className="date-chip-count">{count}</span>
+                  </button>
+                </Tooltip>
               )
             })}
           </div>
@@ -265,15 +288,23 @@ export function DateRangeSelector({ activities, dateRange, onChange, animationDa
               const isAnimating = animationDate && animationDate.getFullYear() === selectedYear && animationDate.getMonth() === month && !isActive
               const animColor = isAnimating && animationCategory ? categoryColors[animationCategory] : undefined
               return (
-                <button
+                <Tooltip
                   key={month}
-                  className={`date-chip date-chip-sm ${isActive ? 'active' : ''}`}
-                  onClick={() => handleMonth(month)}
-                  disabled={count === 0}
-                  style={animColor ? { borderColor: animColor } : undefined}
+                  title={`${label} ${selectedYear}`}
+                  description={count === 0
+                    ? 'No activities in this month.'
+                    : `${count} ${count === 1 ? 'activity' : 'activities'}. Click to filter by month, then pick a week.`}
+                  placement="top"
                 >
-                  {label} <span className="date-chip-count">{count}</span>
-                </button>
+                  <button
+                    className={`date-chip date-chip-sm ${isActive ? 'active' : ''}`}
+                    onClick={() => handleMonth(month)}
+                    disabled={count === 0}
+                    style={animColor ? { borderColor: animColor } : undefined}
+                  >
+                    {label} <span className="date-chip-count">{count}</span>
+                  </button>
+                </Tooltip>
               )
             })}
           </div>
@@ -290,15 +321,23 @@ export function DateRangeSelector({ activities, dateRange, onChange, animationDa
               const isAnimating = animationDate && animationDate >= w.start && animationDate <= w.end && !isActive
               const animColor = isAnimating && animationCategory ? categoryColors[animationCategory] : undefined
               return (
-                <button
+                <Tooltip
                   key={i}
-                  className={`date-chip date-chip-sm ${isActive ? 'active' : ''}`}
-                  onClick={() => handleWeek(w.start, w.end)}
-                  disabled={w.count === 0}
-                  style={animColor ? { borderColor: animColor } : undefined}
+                  title={`${w.label} · ${formatDay(w.start)} – ${formatDay(w.end)}`}
+                  description={w.count === 0
+                    ? 'No activities this week.'
+                    : `${w.count} ${w.count === 1 ? 'activity' : 'activities'}. Click to filter by week.`}
+                  placement="top"
                 >
-                  {w.label} <span className="date-chip-count">{w.count}</span>
-                </button>
+                  <button
+                    className={`date-chip date-chip-sm ${isActive ? 'active' : ''}`}
+                    onClick={() => handleWeek(w.start, w.end)}
+                    disabled={w.count === 0}
+                    style={animColor ? { borderColor: animColor } : undefined}
+                  >
+                    {w.label} <span className="date-chip-count">{w.count}</span>
+                  </button>
+                </Tooltip>
               )
             })}
           </div>

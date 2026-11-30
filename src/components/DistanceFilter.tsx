@@ -1,6 +1,7 @@
 import { useMemo } from 'react'
 import type { Activity, ActivityCategory, ActivityFilterType } from '../types'
 import { DISTANCE_CHIPS, DISTANCE_BRACKETS, resolveCategories } from '../utils/constants'
+import { Tooltip } from './Tooltip'
 
 interface Props {
   activityType: ActivityFilterType
@@ -38,23 +39,37 @@ export function DistanceFilter({ activityType, selected, onChange, activities }:
       {visibleChips.length > 0 && (
         <div className="distance-chips">
           {visibleChips.map(chip => (
-            <button
+            <Tooltip
               key={chip.meters}
-              className={`chip ${selected === chip.meters ? 'active' : ''}`}
-              onClick={() => onChange(selected === chip.meters ? null : chip.meters)}
+              title={`${chip.label} and longer`}
+              description={`${chip.count} ${chip.count === 1 ? 'activity' : 'activities'}. ${selected === chip.meters ? 'Click again to clear this filter.' : 'Click to show only these distances.'}`}
+              placement="top"
             >
-              {chip.label} <span className="chip-count">{chip.count}</span>
-            </button>
+              <button
+                className={`chip ${selected === chip.meters ? 'active' : ''}`}
+                onClick={() => onChange(selected === chip.meters ? null : chip.meters)}
+                aria-label={`${chip.label} and longer, ${chip.count} activities`}
+              >
+                {chip.label} <span className="chip-count">{chip.count}</span>
+              </button>
+            </Tooltip>
           ))}
         </div>
       )}
       {selected === null && brackets && (
         <div className="color-legend">
           {brackets.map(b => (
-            <div key={b.label} className="legend-item">
-              <span className="legend-swatch" style={{ backgroundColor: b.color }} />
-              <span className="legend-label">{b.label}</span>
-            </div>
+            <Tooltip
+              key={b.label}
+              title={b.label}
+              description="Routes in this distance bracket use this color on the map."
+              placement="top"
+            >
+              <div className="legend-item">
+                <span className="legend-swatch" style={{ backgroundColor: b.color }} />
+                <span className="legend-label">{b.label}</span>
+              </div>
+            </Tooltip>
           ))}
         </div>
       )}
