@@ -2,6 +2,7 @@ import { useState, useMemo } from 'react'
 import type { ActivityCategory } from '../types'
 import type { CityInfo } from '../hooks/useGeocodeCache'
 import { useColorScheme } from '../contexts/ColorSchemeContext'
+import { Tooltip } from './Tooltip'
 
 interface Props {
   cities: CityInfo[]
@@ -79,26 +80,38 @@ export function CitySelector({ cities, animationCity, animationCategory, onCityC
           const isAnim = !isActive && animCountry === c.name
           const animColor = isAnim && animationCategory ? categoryColors[animationCategory] : undefined
           return (
-            <button
+            <Tooltip
               key={c.name}
-              className={`date-chip ${isActive ? 'active' : ''}`}
-              onClick={() => {
-                setSelectedCountry(isActive ? null : c.name)
-                setShowAllCities(false)
-              }}
-              style={animColor ? { borderColor: animColor } : undefined}
+              title={displayCountry(c.name)}
+              description={`${c.count} ${c.count === 1 ? 'activity' : 'activities'} across ${c.cities.length} ${c.cities.length === 1 ? 'city' : 'cities'}. Click to browse cities.`}
+              placement="top"
             >
-              {displayCountry(c.name)} <span className="date-chip-count">{c.count}</span>
-            </button>
+              <button
+                className={`date-chip ${isActive ? 'active' : ''}`}
+                onClick={() => {
+                  setSelectedCountry(isActive ? null : c.name)
+                  setShowAllCities(false)
+                }}
+                style={animColor ? { borderColor: animColor } : undefined}
+              >
+                {displayCountry(c.name)} <span className="date-chip-count">{c.count}</span>
+              </button>
+            </Tooltip>
           )
         })}
         {countries.length > MAX_VISIBLE && (
-          <button
-            className="date-chip date-chip-sm"
-            onClick={() => setShowAllCountries(v => !v)}
+          <Tooltip
+            title={showAllCountries ? 'Show fewer countries' : 'Show more countries'}
+            description={`${countries.length - MAX_VISIBLE} more ${countries.length - MAX_VISIBLE === 1 ? 'country' : 'countries'} with activities.`}
+            placement="top"
           >
-            {showAllCountries ? 'less' : `+${countries.length - MAX_VISIBLE} more`}
-          </button>
+            <button
+              className="date-chip date-chip-sm"
+              onClick={() => setShowAllCountries(v => !v)}
+            >
+              {showAllCountries ? 'less' : `+${countries.length - MAX_VISIBLE} more`}
+            </button>
+          </Tooltip>
         )}
       </div>
 
@@ -111,23 +124,35 @@ export function CitySelector({ cities, animationCity, animationCategory, onCityC
               const isAnim = animationCity === c.name
               const animColor = isAnim && animationCategory ? categoryColors[animationCategory] : undefined
               return (
-                <button
+                <Tooltip
                   key={c.name}
-                  className="date-chip date-chip-sm"
-                  onClick={() => onCityClick(c)}
-                  style={animColor ? { borderColor: animColor } : undefined}
+                  title={city}
+                  description={`${c.count} ${c.count === 1 ? 'activity' : 'activities'} in ${c.name}. Click to zoom the map to this city.`}
+                  placement="top"
                 >
-                  {city} <span className="date-chip-count">{c.count}</span>
-                </button>
+                  <button
+                    className="date-chip date-chip-sm"
+                    onClick={() => onCityClick(c)}
+                    style={animColor ? { borderColor: animColor } : undefined}
+                  >
+                    {city} <span className="date-chip-count">{c.count}</span>
+                  </button>
+                </Tooltip>
               )
             })}
             {selectedCities.length > MAX_VISIBLE && (
-              <button
-                className="date-chip date-chip-sm"
-                onClick={() => setShowAllCities(v => !v)}
+              <Tooltip
+                title={showAllCities ? 'Show fewer cities' : 'Show more cities'}
+                description={`${selectedCities.length - MAX_VISIBLE} more ${selectedCities.length - MAX_VISIBLE === 1 ? 'city' : 'cities'} to explore.`}
+                placement="top"
               >
-                {showAllCities ? 'less' : `+${selectedCities.length - MAX_VISIBLE} more`}
-              </button>
+                <button
+                  className="date-chip date-chip-sm"
+                  onClick={() => setShowAllCities(v => !v)}
+                >
+                  {showAllCities ? 'less' : `+${selectedCities.length - MAX_VISIBLE} more`}
+                </button>
+              </Tooltip>
             )}
           </div>
         </>

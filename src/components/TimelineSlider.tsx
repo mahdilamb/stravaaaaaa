@@ -3,6 +3,7 @@ import type { Activity, ActivityFilterType } from '../types'
 import type { TimelineControls } from '../hooks/useTimeline'
 import { getActivityColor } from '../utils/colors'
 import { useColorScheme } from '../contexts/ColorSchemeContext'
+import { Tooltip } from './Tooltip'
 
 interface Props {
   activities: Activity[]
@@ -269,69 +270,103 @@ export function TimelineSlider({ activities, timeline, activityType, distanceFil
       </div>
 
       <div className="timeline-controls">
-        <button
-          className={`timeline-showall-btn ${!timeline.animateEnabled ? 'active' : ''}`}
-          onClick={() => {
-            if (timeline.animateEnabled) {
-              timeline.pause()
-              timeline.setAnimateEnabled(false)
-            } else {
-              timeline.setAnimateEnabled(true)
-            }
-          }}
+        <Tooltip
           title={timeline.animateEnabled ? 'Show all activities' : 'Enable animation'}
+          description={timeline.animateEnabled
+            ? 'Stop the animation and display every route at once.'
+            : 'Switch to the animated timeline view.'}
+          placement="top"
         >
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-            <circle cx="12" cy="12" r="10" />
-            <line x1="2" y1="12" x2="22" y2="12" />
-            <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z" />
-          </svg>
-        </button>
-        <button className={`timeline-play-btn ${!timeline.animateEnabled ? 'muted' : ''}`} onClick={timeline.toggle}>
-          {timeline.isPlaying ? '\u23F8' : '\u25B6'}
-        </button>
-        <button
-          className="timeline-reset-btn"
-          onClick={() => timeline.seek(0)}
-          disabled={!timeline.animateEnabled}
+          <button
+            className={`timeline-showall-btn ${!timeline.animateEnabled ? 'active' : ''}`}
+            onClick={() => {
+              if (timeline.animateEnabled) {
+                timeline.pause()
+                timeline.setAnimateEnabled(false)
+              } else {
+                timeline.setAnimateEnabled(true)
+              }
+            }}
+            aria-label={timeline.animateEnabled ? 'Show all activities' : 'Enable animation'}
+          >
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <circle cx="12" cy="12" r="10" />
+              <line x1="2" y1="12" x2="22" y2="12" />
+              <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z" />
+            </svg>
+          </button>
+        </Tooltip>
+        <Tooltip
+          title={timeline.isPlaying ? 'Pause' : 'Play'}
+          description={`${timeline.isPlaying ? 'Pause' : 'Play'} the timeline through ${activities.length} ${activities.length === 1 ? 'activity' : 'activities'}.`}
+          placement="top"
+        >
+          <button className={`timeline-play-btn ${!timeline.animateEnabled ? 'muted' : ''}`} onClick={timeline.toggle} aria-label={timeline.isPlaying ? 'Pause timeline' : 'Play timeline'}>
+            {timeline.isPlaying ? '\u23F8' : '\u25B6'}
+          </button>
+        </Tooltip>
+        <Tooltip
           title="Reset to start"
+          description="Jump back to the first activity in the timeline."
+          placement="top"
         >
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-            <polyline points="1 4 1 10 7 10" />
-            <path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10" />
-          </svg>
-        </button>
-        <button
-          className={`timeline-mode-btn ${timeline.mode === 'follow' ? 'active' : ''}`}
-          onClick={() => timeline.setMode(timeline.mode === 'overview' ? 'follow' : 'overview')}
-          disabled={!timeline.animateEnabled}
-          title={timeline.mode === 'overview' ? 'Switch to follow mode' : 'Switch to overview mode'}
+          <button
+            className="timeline-reset-btn"
+            onClick={() => timeline.seek(0)}
+            disabled={!timeline.animateEnabled}
+            aria-label="Reset to start"
+          >
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+              <polyline points="1 4 1 10 7 10" />
+              <path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10" />
+            </svg>
+          </button>
+        </Tooltip>
+        <Tooltip
+          title={timeline.mode === 'overview' ? 'Overview mode' : 'Follow mode'}
+          description={timeline.mode === 'overview'
+            ? 'Keep all visited routes in view. Click for follow mode.'
+            : 'Zoom and pan to follow the current activity. Click for overview.'}
+          placement="top"
         >
-          {timeline.mode === 'overview' ? (
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-              <rect x="3" y="3" width="18" height="18" rx="2" />
-              <circle cx="12" cy="12" r="3" />
-            </svg>
-          ) : (
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-              <circle cx="12" cy="12" r="3" />
-              <path d="M12 2v4M12 18v4M2 12h4M18 12h4" />
-            </svg>
-          )}
-        </button>
+          <button
+            className={`timeline-mode-btn ${timeline.mode === 'follow' ? 'active' : ''}`}
+            onClick={() => timeline.setMode(timeline.mode === 'overview' ? 'follow' : 'overview')}
+            disabled={!timeline.animateEnabled}
+            aria-label={timeline.mode === 'overview' ? 'Switch to follow mode' : 'Switch to overview mode'}
+          >
+            {timeline.mode === 'overview' ? (
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <rect x="3" y="3" width="18" height="18" rx="2" />
+                <circle cx="12" cy="12" r="3" />
+              </svg>
+            ) : (
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <circle cx="12" cy="12" r="3" />
+                <path d="M12 2v4M12 18v4M2 12h4M18 12h4" />
+              </svg>
+            )}
+          </button>
+        </Tooltip>
 
         <div className="timeline-controls-spacer" />
 
         <div className="timeline-speed">
           {SPEEDS.map(s => (
-            <button
+            <Tooltip
               key={s}
-              className={`speed-btn ${timeline.speed === s ? 'active' : ''}`}
-              onClick={() => timeline.setSpeed(s)}
-              disabled={!timeline.animateEnabled}
+              title={`${s}× speed`}
+              description={`Advance at roughly ${s} ${s === 1 ? 'activity' : 'activities'} per second.`}
+              placement="top"
             >
-              {s}x
-            </button>
+              <button
+                className={`speed-btn ${timeline.speed === s ? 'active' : ''}`}
+                onClick={() => timeline.setSpeed(s)}
+                disabled={!timeline.animateEnabled}
+              >
+                {s}x
+              </button>
+            </Tooltip>
           ))}
         </div>
 

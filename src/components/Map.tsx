@@ -9,6 +9,7 @@ import type { MapLayer } from '../utils/hash'
 import { getActivityColor } from '../utils/colors'
 import { useColorScheme } from '../contexts/ColorSchemeContext'
 import { useCartoKey, cartoTileUrl } from '../lib/cartoKey'
+import { Tooltip } from './Tooltip'
 
 export type BorderMode = 'dark' | 'light'
 
@@ -66,6 +67,16 @@ const LAYERS: { key: MapLayer; label: string; url: string; carto?: string; attri
     attribution: '',
   },
 ]
+
+const LAYER_DESCRIPTIONS: Record<MapLayer, string> = {
+  streets: 'OpenStreetMap roads, paths, and place labels.',
+  satellite: 'Esri satellite and aerial imagery.',
+  toner: 'Clean land and water basemap without labels.',
+  grey: 'Minimal light basemap that keeps routes prominent.',
+  borders: 'Dark basemap with your city borders highlighted.',
+  heatmap: 'Strava global heatmap under your activities.',
+  none: 'Hide the basemap and show only your activities.',
+}
 
 // Map app activity categories to Strava heatmap types
 function getHeatmapType(activityType: ActivityFilterType): string {
@@ -702,26 +713,32 @@ function MapControls() {
 
   return (
     <div className="map-controls">
-      <button className="map-ctrl-btn" onClick={() => map.zoomIn()} title="Zoom in">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round">
-          <line x1="12" y1="5" x2="12" y2="19" />
-          <line x1="5" y1="12" x2="19" y2="12" />
-        </svg>
-      </button>
-      <button className="map-ctrl-btn" onClick={() => map.zoomOut()} title="Zoom out">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round">
-          <line x1="5" y1="12" x2="19" y2="12" />
-        </svg>
-      </button>
-      <button className="map-ctrl-btn" onClick={handleLocate} title="Locate me">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-          <circle cx="12" cy="12" r="4" />
-          <line x1="12" y1="2" x2="12" y2="6" />
-          <line x1="12" y1="18" x2="12" y2="22" />
-          <line x1="2" y1="12" x2="6" y2="12" />
-          <line x1="18" y1="12" x2="22" y2="12" />
-        </svg>
-      </button>
+      <Tooltip title="Zoom in" description="Magnify the map by one level." placement="left">
+        <button className="map-ctrl-btn" onClick={() => map.zoomIn()} aria-label="Zoom in">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round">
+            <line x1="12" y1="5" x2="12" y2="19" />
+            <line x1="5" y1="12" x2="19" y2="12" />
+          </svg>
+        </button>
+      </Tooltip>
+      <Tooltip title="Zoom out" description="Show a wider area of the map." placement="left">
+        <button className="map-ctrl-btn" onClick={() => map.zoomOut()} aria-label="Zoom out">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round">
+            <line x1="5" y1="12" x2="19" y2="12" />
+          </svg>
+        </button>
+      </Tooltip>
+      <Tooltip title="Locate me" description="Center the map on your current location." placement="left">
+        <button className="map-ctrl-btn" onClick={handleLocate} aria-label="Locate me">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+            <circle cx="12" cy="12" r="4" />
+            <line x1="12" y1="2" x2="12" y2="6" />
+            <line x1="12" y1="18" x2="12" y2="22" />
+            <line x1="2" y1="12" x2="6" y2="12" />
+            <line x1="18" y1="12" x2="22" y2="12" />
+          </svg>
+        </button>
+      </Tooltip>
     </div>
   )
 }
@@ -742,23 +759,30 @@ function LayerSwitcher({ active, onChange }: { active: MapLayer; onChange: (l: M
 
   return (
     <div className="layer-dropdown" ref={ref}>
-      <button className="layer-dropdown-btn" onClick={() => setOpen(v => !v)}>
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-          <polygon points="1 6 12 2 23 6 12 10 1 6" />
-          <polyline points="1 12 12 16 23 12" />
-        </svg>
-        {activeLabel}
-      </button>
+      <Tooltip
+        title="Map layer"
+        description={`Currently ${activeLabel}. Choose a different basemap.`}
+        placement="left"
+      >
+        <button className="layer-dropdown-btn" onClick={() => setOpen(v => !v)} aria-label={`Map layer: ${activeLabel}`}>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+            <polygon points="1 6 12 2 23 6 12 10 1 6" />
+            <polyline points="1 12 12 16 23 12" />
+          </svg>
+          {activeLabel}
+        </button>
+      </Tooltip>
       {open && (
         <div className="layer-dropdown-menu">
           {LAYERS.map(l => (
-            <button
-              key={l.key}
-              className={`layer-dropdown-item ${active === l.key ? 'active' : ''}`}
-              onClick={() => { onChange(l.key); setOpen(false) }}
-            >
-              {l.label}
-            </button>
+            <Tooltip key={l.key} title={l.label} description={LAYER_DESCRIPTIONS[l.key]} placement="left">
+              <button
+                className={`layer-dropdown-item ${active === l.key ? 'active' : ''}`}
+                onClick={() => { onChange(l.key); setOpen(false) }}
+              >
+                {l.label}
+              </button>
+            </Tooltip>
           ))}
         </div>
       )}
